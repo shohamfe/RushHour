@@ -31,16 +31,11 @@ public class LevelManager : Singleton<LevelManager>
     [Header("Level Data")] [SerializeField]
     private int _currentLevelIndex; // Current level (0-2)
 
-    [Header("Audio")] [SerializeField] private AudioSource audioSource;
-    [SerializeField] private AudioClip levelCompleteClip;
-
-    public int _moveCount;
-
-    private readonly int _exitCoordinateX = 5;
-
-    private bool _isGameWon;
+    private readonly int _exitCoordinateX = 6;
+    private bool _isLevelWon;
     private GameObject _playerCar;
     private float _timer;
+    public int MoveCount { get; set; }
 
     private void Start()
     {
@@ -56,19 +51,20 @@ public class LevelManager : Singleton<LevelManager>
             Debug.LogError("Win condition error: No GameObject with tag 'Player' found in the scene!");
 
         _timer = 0f;
-        _moveCount = 0;
+        MoveCount = 0;
 
         InGameUIController.Instance.UpdateLevel(_currentLevelIndex + 1);
         InGameUIController.Instance.UpdateTimer(_timer);
-        InGameUIController.Instance.UpdateMoves(_moveCount);
+        InGameUIController.Instance.UpdateMoves(MoveCount);
     }
 
     private void Update()
     {
-        if (_isGameWon || !_playerCar) return;
-
-        _timer += Time.deltaTime;
-        InGameUIController.Instance.UpdateTimer(_timer);
+        if (!_isLevelWon)
+        {
+            _timer += Time.deltaTime;
+            InGameUIController.Instance.UpdateTimer(_timer);
+        }
 
         var playerCarPosition = new Vector2Int(
             Mathf.RoundToInt(_playerCar.transform.position.x),
@@ -77,13 +73,10 @@ public class LevelManager : Singleton<LevelManager>
 
         if (playerCarPosition.x == _exitCoordinateX)
         {
-            if (!_winScreenPanel.activeSelf && !_gameCompletePanel.activeSelf)
-                audioSource.PlayOneShot(levelCompleteClip);
-
+            _isLevelWon = true;
             if (_currentLevelIndex < _levels.Length - 1)
             {
-                _isGameWon = true;
-                if (_winScreenPanel) _winScreenPanel.SetActive(true);
+                if (_winScreenPanel != null) _winScreenPanel.SetActive(true);
             }
             else
             {
@@ -138,9 +131,9 @@ public class LevelManager : Singleton<LevelManager>
     // Button Functions
     public void RestartLevel()
     {
-        _isGameWon = false;
+        _isLevelWon = false;
         _timer = 0f;
-        _moveCount = 0;
+        MoveCount = 0;
 
         if (_winScreenPanel != null)
             _winScreenPanel.SetActive(false);
@@ -151,19 +144,17 @@ public class LevelManager : Singleton<LevelManager>
 
         InGameUIController.Instance.UpdateLevel(_currentLevelIndex + 1);
         InGameUIController.Instance.UpdateTimer(_timer);
-        InGameUIController.Instance.UpdateMoves(_moveCount);
+        InGameUIController.Instance.UpdateMoves(MoveCount);
     }
 
     public void NextLevel()
     {
-        audioSource.PlayOneShot(levelCompleteClip);
-
         if (_currentLevelIndex < _levels.Length - 1)
         {
             _currentLevelIndex++;
-            _isGameWon = false;
+            _isLevelWon = false;
             _timer = 0f;
-            _moveCount = 0;
+            MoveCount = 0;
 
             if (_winScreenPanel != null)
                 _winScreenPanel.SetActive(false);
@@ -174,7 +165,7 @@ public class LevelManager : Singleton<LevelManager>
 
             InGameUIController.Instance.UpdateLevel(_currentLevelIndex + 1);
             InGameUIController.Instance.UpdateTimer(_timer);
-            InGameUIController.Instance.UpdateMoves(_moveCount);
+            InGameUIController.Instance.UpdateMoves(MoveCount);
         }
         else
         {
