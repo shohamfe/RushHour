@@ -23,10 +23,6 @@ public class VehicleMovement : MonoBehaviour
 
     private int minX, maxX, minY, maxY;
 
-    private void Awake()
-    {
-    }
-
     private void OnMouseDown()
     {
         _dragOffset = transform.position - GetMouseWorldPosition();

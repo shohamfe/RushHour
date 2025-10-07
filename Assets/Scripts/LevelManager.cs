@@ -2,15 +2,13 @@ using System;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// This is our "blueprint" for placing a single vehicle.
-// [System.Serializable] allows us to see and edit this in the Inspector.
 [Serializable]
 public class VehiclePlacement
 {
-    public GameObject vehiclePrefab; // The prefab of the vehicle to place (e.g., Car_H_2)
+    public GameObject vehiclePrefab; // The prefab of the vehicle
     public int gridX; // The X coordinate on the 6x6 grid (0-5)
     public int gridY; // The Y coordinate on the 6x6 grid (0-5)
-    public Sprite vehicleSprite; // The specific color/sprite for this vehicle instance
+    public Sprite vehicleSprite; // The specific sprite for this vehicle instance
 }
 
 [Serializable]
@@ -24,7 +22,7 @@ public class LevelManager : Singleton<LevelManager>
     [Header("Level Configuration")] [SerializeField]
     private LevelData[] _levels;
 
-    [Header("UI Panels")] [SerializeField] private GameObject _winScreenPanel;
+    [Header("UI Panels")] [SerializeField] private GameObject _winScreenPanel; // For when a level is won
 
     [SerializeField] private GameObject _gameCompletePanel; // For when all levels are done
 

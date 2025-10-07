@@ -56,10 +56,4 @@ public class ButtonManager : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
         if (textTransform != null)
             textTransform.anchoredPosition = hoverPosition;
     }
-
-    public void SetButtonText(string text)
-    {
-        if (buttonText != null)
-            buttonText.text = text;
-    }
 }
